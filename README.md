@@ -1,235 +1,181 @@
-# TrueForge Agent Harness: Autonomous Hardware Reliability Investigation & Virtual Silicon Sandbox
+# Harness-Agent
 
-[![Tests](https://img.shields.io/badge/tests-102%20passed-emerald.svg)](https://github.com/pranavsinghpatil/Harness-Agent/actions)
-[![Python](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-teal.svg)](https://fastapi.tiangolo.com/)
-[![Next.js](https://img.shields.io/badge/Next.js-16.3.3-black.svg)](https://nextjs.org/)
-[![Determinism](https://img.shields.io/badge/determinism-100%25%20bit--exact-indigo.svg)]()
-[![MCP](https://img.shields.io/badge/MCP-8%20Tools%20Exposed-orange.svg)](https://modelcontextprotocol.io/)
-[![Qodo](https://img.shields.io/badge/Qodo-AI%20Quality%20Gate-purple.svg)](https://www.qodo.ai/)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
+[![Tests](https://img.shields.io/badge/tests-102%20passed-brightgreen.svg)](https://github.com/pranavsinghpatil/Harness-Agent/actions)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Next.js](https://img.shields.io/badge/Frontend-Next.js%2016-black?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![MCP](https://img.shields.io/badge/MCP-8%20tools-orange)](https://modelcontextprotocol.io/)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](./LICENSE)
 
-> **WeMakeDevs TrueForge Hackathon Submission**  
-> **Live Repository:** [https://github.com/pranavsinghpatil/Harness-Agent](https://github.com/pranavsinghpatil/Harness-Agent)  
-> **Hackathon Article / Blog Post:** [Read on X](https://x.com/pranavenv/status/2094134768724316191?s=20)  
+A dual-system Software-in-the-Loop (SIL) reliability laboratory for autonomous agents. It bridges simulated intelligence and physical execution by pairing a **deterministic 100 Hz virtual hardware sandbox** with an **autonomous Bayesian reliability investigator** that discovers hidden failure modes, traces root causes, synthesizes patches, and enforces human-in-the-loop authorization before applying any fix.
+
+The core problem: autonomous agents pass software simulations but fail in physical deployments because of hardware non-idealities — transport jitter, thermal throttling, actuator lag, and compound multi-fault interactions that only emerge when perturbations combine. This system makes those failure conditions reproducible, diagnosable, and patchable.
 
 ---
 
-## 🌟 Executive Summary: What TrueForge Harness-Agent Does
+## Architecture
 
-Autonomous agents and robotic controllers frequently succeed in idealized software simulations, but experience catastrophic real-world failures when deployed onto physical edge compute. Physical hardware introduces chaotic, non-ideal dynamics:
-* **Transport Latency & Jitter:** Packet queues, serialization delay, and asynchronous sensor staleness.
-* **Compute Contention & Thermal Throttling:** Scheduling deadline misses and CPU clock degradation when junctions exceed $85^\circ\text{C}$.
-* **Actuator Lag & Mechanical Degradation:** Steering slew rate bounds, brake fade, and hydraulic response delays.
-* **Compound Nonlinear Interactions:** Multi-fault conditions where individual perturbations appear safe in isolation (e.g. $+150\text{ms}$ sensor lag alone or $+100\text{ms}$ brake delay alone) but cause fatal collisions when combined.
-
-**TrueForge Harness-Agent** is a **dual-system Software-in-the-Loop (SIL) reliability laboratory**. It bridges the gap between simulated intelligence and physical execution by combining a **deterministic 100 Hz virtual silicon sandbox (System 1)** with an **autonomous Bayesian reliability investigator (System 2)**. 
-
-TrueForge autonomously discovers hidden edge-case failures, isolates root causes through a causal Directed Acyclic Graph (DAG), synthesizes AST-hardened controller patches, and enforces human-in-the-loop authorization followed by 3-pillar safety verification.
-
----
-
-## 🚀 How TrueForge Made It Happen & How We Utilize TrueForge
-
-TrueForge is not merely a tool in this repository—**TrueForge is the foundational operational philosophy and architecture of the entire platform**:
-
-1. **System 1 (Virtual Silicon Hardware Sandbox):** Built from scratch to replicate physical edge compute boards (**D-Robotics RDK X5**, **NVIDIA Jetson Orin Nano**, **Raspberry Pi 5**). It features a discrete monotonic clock ($\Delta t = 0.01\text{s}$), Separating Axis Theorem (SAT) collision geometry, thermal ODE simulation, FIFO/priority CPU task schedulers, and seed-isolated PRNGs providing **100% bit-exact reproducibility** backed by cryptographic SHA-256 trace hashes.
-2. **System 2 (Autonomous Bayesian Investigator):** Orchestrates a 4-phase experiment planner (*Baseline $\to$ Screen $\to$ Boundary $\to$ Interaction*), Bayesian hypothesis falsification, and backward causal graph analysis to explain *why* an agent failed.
-3. **Model Context Protocol (MCP Server):** Exposes 8 canonical TrueForge tools (`mcp_server/server.py`) empowering external LLMs and agent swarms to inspect hardware profiles, run nominal simulations, diagnose failures, and trigger closed-loop repairs.
-4. **Human-in-the-Loop Safety Authorization Gate:** TrueForge recognizes that while simulation sweeps can be autonomous, source code modifications are consequential. When an AST repair is synthesized, the system pauses at `AWAITING_APPROVAL`, presents a unified diff for human inspection, and requires cryptographic reviewer authorization before executing verification.
-5. **3-Pillar Reliability Verification Gate:** Before certifying any repair, TrueForge validates:
-   - **Pillar 1 (Safety Invariant):** Zero collisions and minimum clearance maintained under all hardware delay faults.
-   - **Pillar 2 (Behavioral Progress):** Proves active mission traversal ($\Delta \text{distance} > 0.5\text{m}$) to reject trivial static stalls.
-   - **Pillar 3 (Runtime Hardware Health):** Zero exceptions, deadline crashes, or memory queue overflows.
-
----
-
-## 🏗️ Dual-System Architecture Diagram
-
-```text
-┌───────────────────────────────────────────────────────────────────────────────────────────┐
-│                                 TRUEFORGE DUAL-SYSTEM SIL                                 │
-│                                                                                           │
-│  ┌─────────────────────────────────────────────────────────────────────────────────────┐  │
-│  │                    SYSTEM 2: AUTONOMOUS INVESTIGATION HARNESS                       │  │
-│  │                                                                                     │  │
-│  │   [Investigation Goal / Budget] ──► Deterministic 4-Phase Experiment Planner        │  │
-│  │                                                │                                    │  │
-│  │   [Causal DAG Telemetry Analyzer] ◄────────────┼──────────► [Hypothesis Engine]     │  │
-│  │                 │                              │           (Bayesian Evidence)      │  │
-│  │                 ▼                              ▼                    │               │  │
-│  │   [AST Hardening Auto-Patcher] ──► [3-Pillar Verification Gate] ◄───┘               │  │
-│  │                                                │                                    │  │
-│  │   [Persistent Session Store (LRU/TTL)] ◄───────┴──────► [WebSocket Live Stream /    │  │
-│  │                                                          REST API / MCP Server]     │  │
-│  │  └─────────────────────────────────────────────────────────────────────────────────┘  │
-│                                           │                                               │
-│                         Declarative Experiments / Perturbations                           │
-│                                           ▼                                               │
-│  ┌─────────────────────────────────────────────────────────────────────────────────────┐  │
-│  │                      SYSTEM 1: VIRTUAL HARDWARE SANDBOX                             │  │
-│  │                                                                                     │  │
-│  │   Scenario & World Map (50m x 50m Arena, Static Walls, Dynamic Obstacles)           │  │
-│  │         │                                                                           │  │
-│  │         ▼                                                                           │  │
-│  │   2D Kinematics & SAT Collision ──► Asynchronous Sensors (LiDAR, Camera, IMU, etc.) │  │
-│  │         ▲                                    │                                      │  │
-│  │         │                                    ▼                                      │  │
-│  │   Actuator Pipeline ◄────────────── Hardware Transport Bus (Latency, Loss, Jitter)  │  │
-│  │   (Lag, Slew, Fade)                          │                                      │  │
-│  │         ▲                                    ▼                                      │  │
-│  │   Command Queue ◄────────────────── Virtual Edge Scheduler (Deadlines & Thermal)    │  │
-│  │         ▲                                    │                                      │  │
-│  │         │                                    ▼                                      │  │
-│  │         └────────────────────────── Target AI Controller (Perception -> PID)        │  │
-│  │                                                                                     │  │
-│  │   Ground-Truth Safety Oracle & High-Rate Bit-Exact SHA-256 Telemetry Recorder       │  │
-│  └─────────────────────────────────────────────────────────────────────────────────────┘  │
-└───────────────────────────────────────────────────────────────────────────────────────────┘
+```
+┌──────────────────────────────────────────────────────────────────────────┐
+│                     SYSTEM 2: INVESTIGATION HARNESS                      │
+│                                                                          │
+│  [Goal / Budget] ──► 4-Phase Experiment Planner                          │
+│                              │                                           │
+│  [Causal DAG Analyzer] ◄─────┼──────► [Bayesian Hypothesis Engine]       │
+│           │                  │                 │                         │
+│           ▼                  ▼                 ▼                         │
+│  [AST Auto-Patcher] ──► [3-Pillar Verification Gate]                     │
+│                              │                                           │
+│  [Session Store (LRU/TTL)] ◄─┴──► [WebSocket Stream / REST / MCP]        │
+└──────────────────────────────────────────────────────────────────────────┘
+                                │
+                  Declarative perturbations / experiments
+                                ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│                     SYSTEM 1: VIRTUAL HARDWARE SANDBOX                   │
+│                                                                          │
+│  Scenario (50m arena, static walls, dynamic obstacles)                   │
+│       │                                                                  │
+│       ▼                                                                  │
+│  2D Kinematics + SAT Collision ──► Async Sensors (LiDAR, Camera, IMU)    │
+│       ▲                                     │                            │
+│       │                                     ▼                            │
+│  Actuator Pipeline ◄────────── Hardware Transport Bus (latency, jitter)  │
+│  (lag, slew, brake fade)                    │                            │
+│       ▲                                     ▼                            │
+│  Command Queue ◄────────────── Virtual Edge Scheduler (deadlines, thermal)│
+│       ▲                                     │                            │
+│       └───────────────────────── Target AI Controller (perception → PID) │
+│                                                                          │
+│  Safety Oracle + SHA-256 bit-exact telemetry recorder                   │
+└──────────────────────────────────────────────────────────────────────────┘
 ```
 
+**System 1** is a discrete 100 Hz simulation with seed-isolated PRNGs providing SHA-256-verified bit-exact replay. It implements a kinematic bicycle model, Separating Axis Theorem collision geometry, thermal ODE simulation (throttles at 85°C), FIFO/priority CPU schedulers, and a full hardware transport bus with configurable latency, jitter, and packet loss.
+
+**System 2** orchestrates a 4-phase experiment plan (Baseline → Screen → Boundary → Interaction), runs Bayesian hypothesis falsification across the results, builds a backward causal DAG to explain why the agent failed, and synthesizes an AST-rewritten patch. The patch is held at `AWAITING_APPROVAL` until a human reviews the diff and provides cryptographic authorization.
+
+**3-Pillar Verification Gate** (required before certifying any repair):
+1. Zero collisions and minimum clearance maintained under all hardware delay faults
+2. Active mission traversal (Δdistance > 0.5m) — rejects trivial static stalls as false passes
+3. Zero exceptions, deadline crashes, or memory queue overflows
 
 ---
 
-##  Quickstart & Setup Guide
+## Setup
 
-### 1. Prerequisites
-- **Python:** 3.11 or higher
-- **Node.js:** 18.0 or higher
-- **Package Managers:** `pip` and `npm`
+**Prerequisites:** Python 3.11+, Node.js 18+
 
-### 2. Clone & Setup Python Environment
 ```bash
-# Clone repository
 git clone https://github.com/pranavsinghpatil/Harness-Agent.git
 cd Harness-Agent
 
-# Create and activate virtual environment
 python -m venv venv
-# Windows (PowerShell):
+# Windows:
 .\venv\Scripts\Activate.ps1
 # Linux/macOS:
 source venv/bin/activate
 
-# Install package in editable mode with all dependencies
 pip install -e .
 ```
 
-### 3. Run Automated Tests
-Verify that all 102 unit, integration, determinism, and contract tests pass:
+Configure environment:
 ```bash
-pytest tests/ -v
+cp .env.example .env
+# Edit .env — set GROQ_API_KEY (or see .env.example for alternative providers)
 ```
 
-### 4. Start the FastAPI Simulation Backend
+---
+
+## Running
+
+**Terminal 1 — backend:**
 ```bash
 uvicorn backend.server:app --host 0.0.0.0 --port 8000 --reload
 ```
-- **Backend Swagger UI:** [http://localhost:8000/docs](http://localhost:8000/docs)
-- **Health Check:** [http://localhost:8000/health](http://localhost:8000/health)
 
-### 5. Start the Next.js Frontend Visualizer
-In a second terminal:
+**Terminal 2 — frontend:**
 ```bash
-cd client
-npm install
-npm run dev
+cd client && npm install && npm run dev
 ```
-Open **[http://localhost:3000](http://localhost:3000)** to launch the interactive Autonomous Investigation Control Room.
 
-### 6. Run the Model Context Protocol (MCP) Server
+**Terminal 3 — MCP server** (optional, for LLM tool use):
 ```bash
 python -m mcp_server.server
 ```
 
----
-
-## 🧪 Showcase Failure Scenarios
-
-### Scenario A: Nominal Baseline (`showcase_normal_baseline`)
-* **Environment:** 50m arena with dynamic crossing obstacle.
-* **Hardware:** Unperturbed baseline sensing and compute.
-* **Result:** Agent tracks trajectory maintaining $>1.5\text{m}$ clearance $\to$ **SAFE**.
-
-### Scenario B: Compound Perturbation Failure (`showcase_perturbed_failure`)
-* **Hardware Faults:** $+310\text{ms}$ camera transport delay, $0.7\text{s}$ LiDAR packet dropout, $+250\text{ms}$ brake delay, and $60\%$ brake pad fade.
-* **Failure Mechanism:** Stale perception observations cause late actuation, breaching the $0.8\text{m}$ safety envelope and colliding.
-* **Autonomous Resolution:** System 2 formulates the stale observation hypothesis (95% confidence), traces the causal DAG, synthesizes an AST speed-scaled lookahead brake patch, prompts for human authorization, and verifies 100% fix across all regression cases.
+Open `http://localhost:3000` for the investigation control panel.
+Swagger: `http://localhost:8000/docs`
 
 ---
 
-## 🛡️ Qodo Code Review Evidence
+## Tests
 
-Throughout the hackathon development lifecycle, **Qodo AI** served as our automated Quality & Security Gatekeeper across all pull requests. All review catalogs, itemized remediations, and decision histories are archived in the [`docs/qodo/`](file:///D:/GitRepo/harness/docs/qodo) directory.
+```bash
+pytest tests/ -v
+```
 
-### Summary of Qodo Findings & Engineering Action
-Across our core PRs, Qodo surfaced critical state-machine race conditions, premature certification bugs, asynchronous streaming lifecycle leaks, unmasked credential vulnerabilities, and missing public API contracts. We resolved **100% of all actionable High and Medium findings** with automated test coverage, and documented explicit architectural rationales for all design decisions.
-
-### Representative Merged Pull Requests with Qodo Review History
-
-| Pull Request | Branch Scope | Key Issues Surfaced by Qodo | Engineering Resolution & Outcome | Status |
-| :--- | :--- | :--- | :--- | :---: |
-| [**PR #24**](https://github.com/pranavsinghpatil/Harness-Agent/pull/24) | Frontend Lifecycle & Receipts | Incomplete verification labeled repaired; fake receipt hashes; unmasked bearer tokens; stale hydration session races. | Fixed all 18 actionable findings in commit `2fdafe3`: dynamic 3-pillar evaluation, masked token input, and session generation guards. | ✅ **Merged** (Build 0 errors, 102/102 Tests) |
-| [**PR #22**](https://github.com/pranavsinghpatil/Harness-Agent/pull/22) | Investigation Close-Loop Loop | Verification state bypass; sync/async handoff race condition; missing docstrings. | Implemented closed-loop repair orchestrator and resolved async queue conflict with PR #21. | ✅ **Merged** (102/102 Tests Passed) |
-| [**PR #21**](https://github.com/pranavsinghpatil/Harness-Agent/pull/21) | Async Streaming & Queues | In-memory stream queue memory growth; unhandled WebSocket disconnects. | Implemented bounded ring buffer fanout and atomic replay on reconnect. | ✅ **Merged** (100/100 Tests Passed) |
-| [**PR #4**](https://github.com/pranavsinghpatil/Harness-Agent/pull/4) | Causal DAG & Auto-Patcher | AST transformation syntax invariants; causal graph edge cycles; MCP tool schemas. | Refactored AST rewriter with rollback safety and full MCP JSON-RPC schema coverage. | ✅ **Merged** (86/86 Tests Passed) |
-| [**PR #2**](https://github.com/pranavsinghpatil/Harness-Agent/pull/2) | Virtual Silicon Sandbox | SAT collision edge-cases; floating-point clock jitter; thermal ODE numerical stability. | Enforced discrete symplectic clock ticks and seed-isolated PRNG domains for bit-exact replay. | ✅ **Merged** (28/28 Tests Passed) |
-
-### Review & Decision Evidence Repository
-For detailed per-PR round logs, prompt artifacts, and resolution evidence, refer to:
-👉 **[`docs/qodo/`](./docs/qodo/)**
-- [`docs/qodo/README.md`](./docs/qodo/README.md) — Master index of all PR review cycles.
-- [`docs/qodo/backend_freeze_contract.md`](./docs/qodo/backend_freeze_contract.md) — Architectural freeze and verification sign-off.
-- [`docs/qodo/skills_workflow_guide.md`](./docs/qodo/skills_workflow_guide.md) — Qodo Agent Skills workflow bindings (`qodo-pr-resolver`, `/agentic_review`).
+102 tests covering unit (sandbox physics, sensor models, fault injection), integration (full investigation loop), determinism (SHA-256 replay verification), and MCP contract (JSON-RPC 2.0 schema compliance).
 
 ---
 
-## 📁 Project Directory Structure
+## Failure Scenarios
 
-```text
-├── sandbox/                      # System 1: Virtual Hardware Simulation Sandbox
-│   ├── api/                     # Environment coordinator & tools (environment.py, tools.py)
-│   ├── core/                    # Discrete monotonic clock, priority event queue, PRNG domains
-│   ├── world/                   # 2D geometry (SAT polygons, vectors, rays), maps, obstacles
-│   ├── physics/                 # Kinematic bicycle model, Symplectic Euler integration
-│   ├── sensors/                 # Sensor models (LiDAR, Camera, IMU, Encoder, GPS)
-│   ├── transport/               # Hardware message bus with latency, jitter, FIFO queues, packet loss
-│   ├── hardware/                # Virtual edge compute scheduler, deadlines, thermal ODE ($85°C throttle)
-│   ├── actuators/               # Mechanical lag, steering slew rate limiting, brake fade
-│   ├── faults/                  # Declarative fault injection engine and multi-fault perturbation space
-│   ├── safety/                  # Ground-truth safety oracle and invariant validators
-│   └── telemetry/               # High-rate frame recorder, RunManifest, deterministic replayer
-├── harness/                      # System 2: Autonomous Reliability Investigation Harness
-│   ├── investigator.py          # AutonomousInvestigator multi-experiment execution loop
-│   ├── planning.py              # 4-Phase deterministic experiment planner (Screen, Boundary, Interaction)
-│   ├── hypotheses.py            # Bayesian hypothesis engine & confidence scoring
-│   ├── diagnostics.py           # Causal DAG telemetry analyzer & root cause graph builder
-│   ├── patcher.py               # AST-based controller hardening synthesizer
-│   ├── evaluator.py             # ReliabilityEvaluationLoop runner
-│   ├── models/                  # Pydantic schemas for evaluations, runs, events, and reports
-│   └── orchestration/           # Session management (InvestigationSession, Store, RunManager)
-├── backend/                     # FastAPI Backend Server & Streaming WebSockets
-│   ├── server.py                # FastAPI application entrypoint
-│   ├── routes/                  # REST endpoints (harness, scenarios, telemetry, auth)
-│   └── ws/                      # WebSocket streaming handlers (live_stream.py)
-├── mcp_server/                  # Model Context Protocol (MCP) Server (8 Tools)
-│   └── server.py                # Stdio JSON-RPC 2.0 MCP server implementation
-├── client/                      # Next.js 16 / React / Tailwind CSS Visualizer Dashboard
-│   ├── app/page.tsx             # Top-level application layout & navigation
-│   ├── components/              # UI Components (InvestigatorView, CausalDAG, HypothesisBoard, etc.)
-│   ├── hooks/                   # useInvestigation hook with 100Hz event batching & deduplication
-│   └── lib/                     # WebSocket client, canvas renderer, REST API bindings
-├── target_agents/               # Target autonomous agent controllers (baseline, reference_agent)
-├── scenarios/                   # Declarative YAML/JSON scenario templates
-├── docs/                        # Complete design specs, contracts, and Qodo review logs
-│   ├── qodo/                    # 54 Qodo code review catalogs, resolutions, and decision records
-│   └── frontend/                # Frontend integration specifications & design guides
-└── tests/                       # 102 Unit, integration, determinism, and E2E contract tests
+**Nominal baseline** (`showcase_normal_baseline`): unperturbed hardware, 50m arena with a crossing obstacle. Agent maintains >1.5m clearance throughout. Expected: SAFE.
+
+**Compound perturbation failure** (`showcase_perturbed_failure`): +310ms camera transport delay, 0.7s LiDAR dropout, +250ms brake delay, 60% brake fade applied simultaneously. Stale observations cause late actuation; clearance breached. System 2 raises the "stale observation" hypothesis at 95% confidence, traces the causal DAG, synthesizes a speed-scaled lookahead brake patch, requests human authorization, and verifies the fix across all regression cases.
+
+This demonstrates why compound faults matter: each individual perturbation alone stays within safe bounds. The failure only emerges from the interaction.
+
+---
+
+## MCP Tools (8 exposed)
+
+The `mcp_server/server.py` implements a stdio JSON-RPC 2.0 MCP server. External LLMs and agent swarms can:
+- Inspect hardware profiles and scenario configurations
+- Run nominal and perturbed simulations
+- Query investigation session state and telemetry
+- Trigger closed-loop diagnosis and repair workflows
+- Poll the authorization gate
+
+---
+
+## Directory Structure
+
+```
+sandbox/          System 1 — virtual hardware simulation
+  core/           Discrete clock, priority event queue, PRNG domains
+  world/          2D geometry (SAT polygons), maps, obstacles
+  physics/        Kinematic bicycle model, Symplectic Euler integration
+  sensors/        LiDAR, Camera, IMU, Encoder, GPS models
+  transport/      Hardware bus: latency, jitter, FIFO queues, packet loss
+  hardware/       Virtual edge scheduler, deadlines, thermal ODE
+  actuators/      Mechanical lag, steering slew rate, brake fade
+  faults/         Declarative fault injection engine
+  safety/         Ground-truth safety oracle
+  telemetry/      High-rate frame recorder, deterministic replayer
+
+harness/          System 2 — autonomous investigation harness
+  investigator.py     AutonomousInvestigator multi-experiment loop
+  planning.py         4-Phase experiment planner
+  hypotheses.py       Bayesian hypothesis engine
+  diagnostics.py      Causal DAG analyzer
+  patcher.py          AST-based controller patch synthesizer
+  evaluator.py        ReliabilityEvaluationLoop
+
+backend/          FastAPI backend + WebSocket streaming
+mcp_server/       MCP server (8 tools, stdio JSON-RPC 2.0)
+client/           Next.js 16 investigation control panel
+target_agents/    Target autonomous controller implementations
+scenarios/        Declarative YAML/JSON scenario templates
+tests/            102 tests (unit, integration, determinism, MCP contract)
 ```
 
 ---
 
-## 👥 Team & Hackathon Attribution
+## Limitations
 
-Developed with ❤️ for the **WeMakeDevs TrueForge Hackathon**.  
-Licensed under the [Apache-2.0 License](./LICENSE).
+- The virtual sandbox is a 2D kinematic model — it approximates but does not replace 3D physics or hardware-in-the-loop testing.
+- The AST patcher operates on specific controller patterns (speed scaling, lookahead adjustments). Novel failure modes requiring structural controller rewrites are outside its synthesis scope.
+- Determinism guarantees apply within a single Python runtime version; cross-version replay is not guaranteed due to floating-point implementation differences.
+- The MCP server uses stdio transport; network transport requires additional configuration.
