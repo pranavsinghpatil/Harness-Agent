@@ -79,7 +79,7 @@ Requirements: Python 3.11+, Node.js 18+.
 git clone https://github.com/pranavsinghpatil/Harness-Agent.git
 cd Harness-Agent
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
-pip install -e .
+pip install -e ".[test]"
 pytest -q                                            # 102 tests
 
 uvicorn backend.server:app --port 8000               # API + Swagger at /docs
