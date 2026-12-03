@@ -22,3 +22,6 @@ dependencies = [
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+
+[tool.setuptools.packages.find]
+include = ["backend*", "harness*", "sandbox*", "mcp_server*", "scenarios*", "schemas*", "target_agents*", "configs*"]
